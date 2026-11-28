@@ -32,4 +32,12 @@ jobs:
         run: npm run lint
 
       - name: Test
-        run: npm test -- --reporter=verbose
+        run: npm test -- --reporter=verbose --coverage
+
+      - name: Archive coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-coverage-report
+          path: coverage/lcov.info
+          if-no-files-found: warn
