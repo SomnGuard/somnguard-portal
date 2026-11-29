@@ -48,6 +48,7 @@ export function useSoloLogoAnimation(heroId = 'heroLogo') {
       return { svg, pupil, pill, pillClip, mouth };
     };
 
+    let started = false;
     const heroSvg = document.getElementById(heroId) as unknown as SVGSVGElement | null;
     if (!heroSvg) {
       const t = setTimeout(() => {
@@ -62,8 +63,7 @@ export function useSoloLogoAnimation(heroId = 'heroLogo') {
 
     const set = getSet(heroSvg);
     if (!set) return () => { runningRef.current = false; };
-    let started = false;
-    const startLoop = (logoSet: LogoSet) => {
+    function startLoop(logoSet: LogoSet) {
       if (started) return;
       started = true;
 
@@ -135,7 +135,7 @@ export function useSoloLogoAnimation(heroId = 'heroLogo') {
         return behaviors[0].fn;
       };
       (async () => { while (runningRef.current) { await pickBehavior()(); await sleep(rand(200, 800)); } })();
-    };
+    }
 
     startLoop(set);
 

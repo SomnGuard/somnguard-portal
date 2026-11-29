@@ -81,6 +81,7 @@ export function useSyncedLogoAnimation(headerId = 'headerLogo', heroId = 'heroLo
     };
 
     // si no hay header, no hay nada que animar
+    let loopStarted = false;
     const initial = getCurrentSets();
     if (!initial.headerSet) {
       // header puede tardar un tick en montar (React), reintenta una vez
@@ -92,8 +93,7 @@ export function useSyncedLogoAnimation(headerId = 'headerLogo', heroId = 'heroLo
       return () => { clearTimeout(t); runningRef.current = false; };
     }
 
-    let loopStarted = false;
-    const startLoop = () => {
+    function startLoop() {
       if (loopStarted) return;
       loopStarted = true;
 
@@ -299,7 +299,7 @@ export function useSyncedLogoAnimation(headerId = 'headerLogo', heroId = 'heroLo
           await sleep(rand(200, 800));
         }
       })();
-    };
+    }
 
     startLoop();
 
