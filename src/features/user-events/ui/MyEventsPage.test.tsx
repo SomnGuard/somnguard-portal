@@ -75,7 +75,7 @@ describe('MyEventsPage', () => {
     fireEvent.change(screen.getByLabelText(/ev.from/), { target: { value: '2026-11-27T10:30' } });
     fireEvent.change(screen.getByLabelText(/ev.to/), { target: { value: '2026-11-28T12:45' } });
     fireEvent.click(screen.getByRole('button', { name: 'ev.apply' }));
-    await waitFor(() => expect(mocks.list).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warning', from: expect.stringMatching(/-\d\d:\d\d$/), to: expect.stringMatching(/-\d\d:\d\d$/), page: 1 })));
+    await waitFor(() => expect(mocks.list).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warning', from: expect.stringMatching(/[+-]\d\d:\d\d$/), to: expect.stringMatching(/[+-]\d\d:\d\d$/), page: 1 })));
 
     fireEvent.click(screen.getByRole('button', { name: 'ev.last7' }));
     await waitFor(() => expect(mocks.list).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warning', page: 1, from: expect.any(String) })));

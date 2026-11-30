@@ -11,7 +11,7 @@ describe('central API routes', () => {
   })
 
   it('serializes optional query parameters and defaults pagination', () => {
-    const events = new URL(endpoints.events.list({ severity: 'warning', from: '2026-11-01', page: 2 }))
+    const events = new URL(endpoints.events.list({ severity: 'warning', from: '2026-11-01', page: 2 }), 'http://localhost')
     expect(events.searchParams.get('severity')).toBe('warning')
     expect(events.searchParams.get('from')).toBe('2026-11-01')
     expect(events.searchParams.get('page')).toBe('2')
