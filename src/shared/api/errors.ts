@@ -1,7 +1,7 @@
 /**
- * Manejo centralizado de errores de API — traduce respuestas del backend
+ * Centralized API error handling that maps backend responses
  * { error: { code, message, details: [{field, issue}], trace_id } }
- * a mensajes amigables para el usuario sin exponer información sensible.
+ * to user-friendly messages without exposing sensitive information.
  */
 
 export interface ApiErrorDetail {
@@ -56,7 +56,7 @@ export function parseApiError(status: number, body: unknown): ApiError {
     });
   }
 
-  // fallback: {message} o texto plano
+  // Fallback for {message} or plain-text responses.
   const msg = raw?.message ?? `Error ${status}`;
   return new ApiError({
     status,
@@ -85,12 +85,12 @@ function httpMessage(status: number): string {
 }
 
 /**
- * Mensaje amigable para el usuario según código HTTP + code backend.
- * Nunca expone trace_id ni details crudos.
+ * Returns a user-friendly message based on the HTTP status and backend error code.
+ * Never exposes trace_id or raw details.
  */
 export function getUserMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    // Mensajes específicos por código de negocio
+    // Handle business error codes with specific messages.
     switch (error.code) {
       case 'INVALID_CREDENTIALS': {
         const m = error.message.toLowerCase();
@@ -102,7 +102,7 @@ export function getUserMessage(error: unknown): string {
         return 'Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.';
       }
       case 'VALIDATION_ERROR':
-        // Si hay un solo campo con issue claro, devolverlo; si no, genérico
+        // Return the message when there is one clear field error; otherwise use a generic message.
         if (error.details.length === 1 && error.details[0].issue) {
           return error.details[0].issue;
         }
@@ -115,7 +115,7 @@ export function getUserMessage(error: unknown): string {
         const m = (error.message || '').toLowerCase();
         const detailsStr = error.details.map((d) => `${d.field} ${d.issue}`.toLowerCase()).join(' ');
         const combined = `${m} ${detailsStr}`;
-        // No exponer detalles técnicos como IllegalArgumentException ni stack traces
+        // Do not expose technical details such as IllegalArgumentException or stack traces.
         if (combined.includes('illegalargument') || combined.includes('exception') || combined.includes('stack') || combined.includes('java.lang')) {
           if (combined.includes('expir')) return 'El código ha expirado. Solicita un nuevo código.';
           if (combined.includes('utilizado') || combined.includes('usado') || combined.includes('consumido') || combined.includes('ya no es válido')) return 'Este código ya no es válido. Solicita un nuevo código.';
@@ -140,16 +140,16 @@ export function getUserMessage(error: unknown): string {
         return 'Error interno del servidor. Intenta más tarde.';
       default: {
         const lower = (error.message || '').toLowerCase();
-        // Nunca exponer IllegalArgumentException, stack traces u otros detalles técnicos
+        // Never expose IllegalArgumentException, stack traces, or other technical details.
         if (lower.includes('illegalargument') || lower.includes('exception') || lower.includes('stack') || lower.includes('java.lang')) {
           if (lower.includes('expir')) return 'El código ha expirado. Solicita un nuevo código.';
           if (lower.includes('código') || lower.includes('codigo') || lower.includes('token')) return 'El código ingresado es incorrecto o ha expirado.';
           return 'Ocurrió un error. Intenta de nuevo.';
         }
-        // Si es 400 con mensaje de backend en español, úsalo tal cual (ej. "Contraseña actualizada")
-        // pero limita longitud y evita exponer detalles técnicos
+        // Preserve short Spanish backend messages for 4xx responses (for example, "Contraseña actualizada"),
+        // while limiting their length and avoiding exposure of technical details.
         if (error.status >= 400 && error.status < 500 && error.message && error.message.length < 120) {
-          // capitaliza primer letra
+          // Capitalize the first letter.
           return error.message.charAt(0).toUpperCase() + error.message.slice(1);
         }
         if (error.status >= 500) return 'Error interno del servidor. Intenta más tarde.';
@@ -162,21 +162,22 @@ export function getUserMessage(error: unknown): string {
     if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError') || error.message.includes('No hay conexión')) {
       return 'No hay conexión con el servidor. Verifica tu internet.';
     }
-    // No exponer stack
+    // Do not expose the stack trace.
     return error.message.length < 150 ? error.message : 'Ocurrió un error inesperado.';
   }
   return 'Ocurrió un error inesperado.';
 }
 
 /**
- * Convierte details [{field, issue}] a mapa {field: issue} para pintar errores por campo.
- * Normaliza nombres de backend a nombres de formulario front.
+ * Converts details [{field, issue}] into a {field: issue} map for field-level errors.
+ * Normalizes backend field names to frontend form field names.
  */
 export function mapDetailsToFieldErrors(details: ApiErrorDetail[]): Record<string, string> {
   const map: Record<string, string> = {};
   for (const d of details) {
     if (!d.field) continue;
-    // normaliza: email, password, firstName, lastName, phone, token, newPassword, new_password, refreshToken
+    // Normalize supported field names: email, password, firstName, lastName, phone, token,
+    // newPassword, new_password, and refreshToken.
     const key = normalizeField(d.field);
     if (!map[key]) map[key] = d.issue || 'Campo inválido';
   }
@@ -185,16 +186,16 @@ export function mapDetailsToFieldErrors(details: ApiErrorDetail[]): Record<strin
 
 function normalizeField(field: string): string {
   const f = field.trim();
-  // backend usa camelCase: firstName, lastName, newPassword ; a veces snake: new_password
+  // The backend uses camelCase (firstName, lastName, newPassword) and sometimes snake_case (new_password).
   if (f === 'new_password') return 'newPassword';
   if (f === 'refresh_token' || f === 'refreshToken') return 'refreshToken';
-  // el backend puede usar 'code' o 'token' para el código de 6 dígitos
+  // The backend may use 'code' or 'token' for the six-digit verification value.
   if (f === 'code') return 'code';
   if (f === 'token') return 'token';
   return f;
 }
 
-/** Solo para dev: log con trace_id sin mostrar al usuario */
+/** Development-only log that includes trace_id and is not shown to the user. */
 export function logApiError(context: string, error: ApiError): void {
   console.error(`[${context}] ${error.code} (${error.status}) ${error.message}`, {
     details: error.details,
