@@ -1,5 +1,5 @@
 /**
- * Historial de eventos del usuario (HU-API-008, FEA-TEL-QUERY).
+ * User event history (HU-API-008, FEA-TEL-QUERY).
  * El backend filtra solo a los devices propios si no es admin.
  * Backend snake_case (SNAKE_CASE Jackson): se aceptan ambas variantes.
  */

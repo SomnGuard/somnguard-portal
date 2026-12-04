@@ -8,7 +8,7 @@ import { getDetectionPausedApi, getStreamDeviceApi, getStreamSessionApi, listDev
  * - Sin ID manual: toma tu primer device ACTIVE y abre el vivo solo.
  * - Estado instantáneo por WS {type:status} (no espera el heartbeat 30s).
  * - Botón cámara ON/OFF: OFF cierra la sesión y el Pi deja de enviar frames
- *   (ahorra datos); ON reabre. Caja negra difuminada sin video.
+ *   (saves data); ON reopens it. Black blurred box with no video.
  */
 export function AutoLiveBox() {
   const [deviceId, setDeviceId] = useState('');
@@ -60,8 +60,8 @@ export function AutoLiveBox() {
           if (done) return;
           done = true;
           window.clearTimeout(to);
-          // Solo toca la room si sigue siendo la vigente: un evento tardío
-          // de un intento viejo no debe matar la conexión nueva.
+          // Only touch the room if it is still current: a late event
+          // from an old attempt must not terminate the new connection.
           if (!ok && room !== null) {
             try { room.disconnect(); } catch { /* noop */ }
             if (lkRoomRef.current === room) lkRoomRef.current = null;
@@ -305,7 +305,7 @@ export function AutoLiveBox() {
               backoff = 1500;
               continue;
             }
-            if (alive) log('Señal congelada, reintentando conexión…');
+            if (alive) log('Signal frozen; retrying connection…');
             try { ws?.close(); } catch { /* noop */ }
             break;
           }

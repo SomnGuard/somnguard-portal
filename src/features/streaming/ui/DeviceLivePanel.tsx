@@ -3,7 +3,7 @@ import { endpoints } from '../../../shared/api/endpoints';
 import { checkBackendHealth, getStreamDeviceApi, getStreamSessionApi } from '../../streaming/api/stream.api';
 import { LiveStreamModal } from '../../streaming/ui/LiveStreamModal';
 
-/** Panel vivo reutilizable: dashboard + mi-dispositivo usan el mismo. */
+/** Reusable live panel: dashboard + my-device use the same component. */
 export function DeviceLivePanel({ title }: { title: string }) {
   const [deviceId, setDeviceId] = useState('');
   const [open, setOpen] = useState(false);

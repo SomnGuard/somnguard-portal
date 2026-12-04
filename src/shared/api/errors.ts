@@ -1,7 +1,7 @@
 /**
  * Manejo centralizado de errores de API — traduce respuestas del backend
  * { error: { code, message, details: [{field, issue}], trace_id } }
- * a mensajes amigables para el usuario sin exponer información sensible.
+ * to friendly messages for the user without exposing sensitive information.
  */
 
 export interface ApiErrorDetail {
@@ -85,7 +85,7 @@ function httpMessage(status: number): string {
 }
 
 /**
- * Mensaje amigable para el usuario según código HTTP + code backend.
+ * User-friendly message based on HTTP status + backend code.
  * Nunca expone trace_id ni details crudos.
  */
 export function getUserMessage(error: unknown): string {
@@ -146,7 +146,7 @@ export function getUserMessage(error: unknown): string {
           if (lower.includes('código') || lower.includes('codigo') || lower.includes('token')) return 'El código ingresado es incorrecto o ha expirado.';
           return 'Ocurrió un error. Intenta de nuevo.';
         }
-        // Si es 400 con mensaje de backend en español, úsalo tal cual (ej. "Contraseña actualizada")
+        // If status is 400 with a localized backend message, use it unchanged.
         // pero limita longitud y evita exponer detalles técnicos
         if (error.status >= 400 && error.status < 500 && error.message && error.message.length < 120) {
           // capitaliza primer letra
@@ -194,7 +194,7 @@ function normalizeField(field: string): string {
   return f;
 }
 
-/** Solo para dev: log con trace_id sin mostrar al usuario */
+/** Development only: log the trace_id without showing it to the user. */
 export function logApiError(context: string, error: ApiError): void {
   console.error(`[${context}] ${error.code} (${error.status}) ${error.message}`, {
     details: error.details,

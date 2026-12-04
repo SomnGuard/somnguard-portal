@@ -461,7 +461,7 @@ function ForgotModal({ open, onClose, onSwitch, onForgot }: { open: boolean; onC
       const codeMsg = 'Si el correo existe, se envió un código de 6 dígitos con expiración 15 minutos';
       setSuccess(codeMsg);
       toast({ title: 'Código enviado', msg: 'Recibirás un código de 6 dígitos en tu correo.', type: 'success' });
-      // Cierre rápido: el flujo de recuperación (verify-code) lo maneja App.tsx tras el éxito del endpoint
+      // Fast close: the recovery flow (verify-code) is handled by App.tsx after the endpoint succeeds
       setTimeout(() => {
         setEmail(''); setSuccess(''); setTouched(false);
         onClose();

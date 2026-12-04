@@ -67,7 +67,7 @@ export async function startStreamApi(deviceId: string): Promise<StreamStartResul
 }
 
 export async function stopStreamApi(deviceId: string, sessionId?: string): Promise<void> {
-  // Sin token (logout) no hay nada que cerrar: evita 401 en cascada.
+  // With no token (logout), there is nothing to close; this avoids cascading 401s.
   if (!getAccessToken()) return;
   await httpRequest(endpoints.stream.stop(deviceId), HTTP.POST, sessionId ? { session_id: sessionId } : {});
 }

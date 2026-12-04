@@ -7,7 +7,7 @@ import { endpoints } from './endpoints';
  * Centraliza fetch, headers, token y manejo de errores/204
  * URL nunca hardcodeada: se recibe ya construida desde endpoints.ts (que usa VITE_API_URL)
  * Errores se lanzan como ApiError con {status, code, details, traceId} y se loguean con trace_id para soporte
- * sin exponer detalles técnicos al usuario.
+ * without exposing technical details to the user.
  * AC-004: soporte httpOnly cookies (credentials:include) + refresh silencioso automático en 401
  */
 
@@ -117,7 +117,7 @@ export async function httpRequest<T>(url: string, method: string, data: unknown 
   try {
     return JSON.parse(responseText) as T;
   } catch {
-    // Algunas operaciones exitosas devuelven texto plano o un cuerpo vacío.
+    // Some successful operations return plain text or an empty body.
     return responseText as T;
   }
 }

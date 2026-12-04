@@ -1,5 +1,5 @@
 /**
- * Auth API. El backend puede devolver el usuario con roles/permisos o solo tokens.
+ * Auth API. The backend may return the user with roles/permissions or tokens only.
  * Cuando devuelve solo un JWT, intentamos extraer claims de acceso comunes.
  * La autorización real SIEMPRE debe validarse en backend.
  */

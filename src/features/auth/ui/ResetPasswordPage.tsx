@@ -46,7 +46,7 @@ function mapResetError(err: ApiError): { apiError?: string; fieldErrors?: Record
     }
   }
 
-  // si es error de validación de contraseña, mapear a campo
+  // if it is a password validation error, map it to the field
   const fieldErrors = mapDetailsToFieldErrors(err.details);
   const mapped: Record<string,string> = {};
   if (fieldErrors.newPassword || fieldErrors.new_password) mapped.newPassword = fieldErrors.newPassword ?? fieldErrors.new_password;

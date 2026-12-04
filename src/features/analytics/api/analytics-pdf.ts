@@ -34,7 +34,7 @@ function textOp(value: string, x: number, top: number, size: number, color: stri
 }
 
 function textWidth(value: string, size: number): number {
-  // Aproximación visual suficiente para los cortes y alineación de la tabla.
+  // Visual approximation sufficient for page breaks and table alignment.
   return [...value].length * size * 0.51;
 }
 

@@ -8,7 +8,7 @@ interface Props {
 
 /**
  * HU-PORTAL-005 AC-001/002/003: modal con player WebRTC + controles.
- * Controles: play/pause, fullscreen, mute, cerrar. Auto-cierre al navegar fuera.
+ * Controls: play/pause, fullscreen, mute, close. Auto-close when navigating away.
  */
 export function LiveStreamModal({ deviceId, onClose }: Props) {
   const { phase, sessionId, room, pcState, wsState, quality, error, log, videoRef, imgRef, frames, start, stop } =

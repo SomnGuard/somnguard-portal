@@ -2,7 +2,7 @@ import { LegalNote } from './LegalNote';
 
 /**
  * Versión portal de docs/16-legal/politica-de-privacidad.md (somnguard-docs).
- * Si cambia el documento, actualizar esta página.
+ * If this document changes, update this page.
  */
 export function PrivacyPage() {
   return (

@@ -2,7 +2,7 @@ import { LegalNote } from './LegalNote';
 
 /**
  * Versión portal de docs/16-legal/terminos-y-condiciones.md (somnguard-docs).
- * Si cambia el documento, actualizar esta página.
+ * If this document changes, update this page.
  */
 export function TermsPage() {
   return (

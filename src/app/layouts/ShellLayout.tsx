@@ -196,7 +196,7 @@ export function ShellLayout({ menu }: { menu: ShellGroup[] }) {
   const label = roleLabel(user?.roles);
   const isUserShell = location.pathname.startsWith('/user');
 
-  // Grupo activo según la ruta (igual que el nativo: el módulo padre queda resaltado).
+  // Active group based on the route (as in the native app: the parent module stays highlighted).
   const activeGroupId = useMemo(() => {
     for (const g of menu) {
       if (g.to && (location.pathname === g.to || location.pathname.startsWith(g.to + '/'))) return g.id;
@@ -211,7 +211,7 @@ export function ShellLayout({ menu }: { menu: ShellGroup[] }) {
     if (activeGroupId === 'dashboard') setOpenGroup(null);
   }, [activeGroupId]);
 
-  // Cerrar dropdowns con click fuera / Escape (igual que admin-core.js).
+  // Close dropdowns on outside click / Escape (as in admin-core.js).
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
@@ -294,7 +294,7 @@ export function ShellLayout({ menu }: { menu: ShellGroup[] }) {
       }
       knownIdsRef.current = new Set(page.data.map((n) => n.id));
     } catch {
-      // Sin backend de notificaciones: se muestra el vacío.
+      // Without a notification backend, show the empty state.
     } finally {
       setNotifLoading(false);
     }

@@ -50,7 +50,7 @@ export function PublicLayout() {
     location.pathname === paths.public.terms ||
     location.pathname === paths.public.privacy;
 
-  // Tras verificar email o restablecer contraseña se vuelve al inicio
+  // After verifying email or resetting the password, return to the home screen
   // con el modal de login abierto (antes lo hacía App.tsx con setModal).
   useEffect(() => {
     const state = location.state as { openLogin?: boolean } | null;
@@ -60,7 +60,7 @@ export function PublicLayout() {
     }
   }, [location.state, navigate]);
 
-  // Usuario ya autenticado en la landing ("/") -> enviar a su dashboard según rol.
+  // If the user is already authenticated on the landing page ("/"), send them to the dashboard for their role.
   // Sin esto, el <Outlet /> de "/" (HomeRoute) nunca se renderizaba porque el layout
   // mostraba solo <Hero /> y el login quedaba "quemado" en la vista pública.
   if (!isInitializing && isAuthenticated && location.pathname === paths.public.home) {

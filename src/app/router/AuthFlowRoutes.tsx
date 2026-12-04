@@ -23,7 +23,7 @@ export function VerifyEmailRoute() {
 }
 
 // Paso 2 del flujo de recuperación (rama fix/function-reset-password):
-// solicitar código -> verificar código de 6 dígitos -> restablecer contraseña.
+// request code -> verify the 6-digit code -> reset the password.
 export function VerifyResetCodeRoute() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
