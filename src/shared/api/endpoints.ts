@@ -1,19 +1,19 @@
 /**
- * Endpoints centralizados - equivalente a Frontend-Job/assets/js/Services/conts.js
- * urlBase se toma de .env (VITE_API_URL) y nunca se hardcodea en el código
- * Sincronizado con auth-controller del backend
+ * Centralized endpoints, equivalent to Frontend-Job/assets/js/Services/conts.js.
+ * urlBase comes from .env (VITE_API_URL) and is never hardcoded in the source.
+ * Kept in sync with the backend auth controller.
  */
 
 const urlBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '';
 
-// si no hay VITE_API_URL en producción, httpRequest lanzará error al usarlo
+// If VITE_API_URL is missing in production, httpRequest will fail when an endpoint is used.
 if (!urlBase) {
-  console.warn('[endpoints] VITE_API_URL no definido en .env');
+  console.warn('[endpoints] VITE_API_URL is not defined in .env');
 }
 
 function deriveHealthUrl(base: string): string {
   if (!base) return '';
-  // VITE_API_URL=http://host:8080/api/v1 -> http://host:8080/actuator/health
+  // VITE_API_URL=http://host:8080/api/v1 -> http://host:8080/actuator/health.
   return base.replace(/\/api\/v1\/?$/, '') + '/actuator/health';
 }
 

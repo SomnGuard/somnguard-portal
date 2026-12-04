@@ -3,12 +3,12 @@ import { getAccessToken, getRefreshToken, setTokens, clearTokens } from './secur
 import { endpoints } from './endpoints';
 
 /**
- * httpRequest genérico - equivalente a Frontend-Job/assets/js/Services/api.js
- * Centraliza fetch, headers, token y manejo de errores/204
- * URL nunca hardcodeada: se recibe ya construida desde endpoints.ts (que usa VITE_API_URL)
- * Errores se lanzan como ApiError con {status, code, details, traceId} y se loguean con trace_id para soporte
- * sin exponer detalles técnicos al usuario.
- * AC-004: soporte httpOnly cookies (credentials:include) + refresh silencioso automático en 401
+ * Generic httpRequest utility, equivalent to Frontend-Job/assets/js/Services/api.js.
+ * Centralizes fetch, headers, tokens, and error/204 handling.
+ * URLs are never hardcoded; they are built in endpoints.ts using VITE_API_URL.
+ * Errors are thrown as ApiError values with {status, code, details, traceId}; trace_id is
+ * logged for support without exposing technical details to the user.
+ * AC-004: supports httpOnly cookies (credentials:include) and automatic silent refresh on 401.
  */
 
 let isRefreshing = false;
@@ -18,7 +18,7 @@ function processQueue(error: unknown): void {
   failedQueue.forEach((p) => {
     if (error) p.reject(error);
     else {
-      // reintenta la petición original con nuevo token
+      // Retry the original request with the new token.
       httpRequest(p.url, p.method, p.data).then(p.resolve).catch(p.reject);
     }
   });
@@ -30,7 +30,7 @@ async function silentRefresh(): Promise<string | null> {
   const refreshToken = getRefreshToken();
   isRefreshing = true;
   try {
-    // El refresh token no es legible por JavaScript; el navegador envía la cookie HttpOnly.
+    // JavaScript cannot read the refresh token; the browser sends the HttpOnly cookie.
     const body = refreshToken ? { refresh_token: refreshToken } : {};
     const res = await fetch(endpoints.auth.refresh, {
       method: 'POST',
@@ -84,11 +84,11 @@ export async function httpRequest<T>(url: string, method: string, data: unknown 
       logApiError(`httpRequest ${method} ${url} -> ${response.status}`, apiError);
     }
 
-    // AC-004 refresh silencioso: si 401 y no es /login ni /refresh, intenta renovar y reintenta una vez
+    // AC-004 silent refresh: for a 401 outside /login and /refresh, refresh and retry once.
     const isAuthUrl = url.includes('/auth/login') || url.includes('/auth/refresh') || url.includes('/auth/register');
     if (apiError.status === 401 && _retry && !isAuthUrl) {
       if (isRefreshing) {
-        // encola y espera al refresh en curso
+        // Queue the request and wait for the in-progress refresh.
         return new Promise<T>((resolve, reject) => {
           failedQueue.push({ resolve: resolve as (v: unknown) => void, reject, url, method, data });
         });
@@ -97,12 +97,12 @@ export async function httpRequest<T>(url: string, method: string, data: unknown 
       const newToken = await silentRefresh();
       if (newToken) {
         processQueue(null);
-        // reintenta original con nuevo token, sin volver a entrar en loop
+        // Retry the original request with the new token without entering another refresh loop.
         return httpRequest<T>(url, method, data, false);
       } else {
         processQueue(apiError);
-        // refresh falló: limpia sesión (el contexto hará redirect a login)
-        // no reintenta
+        // Refresh failed: clear the session; the context will redirect to login.
+        // Do not retry the request.
       }
     }
 
@@ -117,7 +117,7 @@ export async function httpRequest<T>(url: string, method: string, data: unknown 
   try {
     return JSON.parse(responseText) as T;
   } catch {
-    // Algunas operaciones exitosas devuelven texto plano o un cuerpo vacío.
+    // Some successful operations return plain text or an empty body.
     return responseText as T;
   }
 }
